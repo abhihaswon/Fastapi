@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,HttpUrl
 
 class UserSignUpModel(BaseModel):
     name:str
@@ -10,3 +10,7 @@ class UserSignUpModel(BaseModel):
 class UserLoginModel(BaseModel):
     email:str
     password:str
+
+class urlShortnerModel(BaseModel):
+    url:HttpUrl
+    

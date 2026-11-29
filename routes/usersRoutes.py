@@ -1,7 +1,7 @@
-from fastapi import FastAPI,APIRouter
+from fastapi import APIRouter
 from controller.user import UserLogin,UserSignup
 
-app = FastAPI()
+
 router = APIRouter(prefix='/api')
 
 router.post('/signup')(UserSignup)

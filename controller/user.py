@@ -2,29 +2,37 @@ from connection import db_engine
 from connection import text
 from pydanticModel import UserSignUpModel,UserLoginModel
 from security.passhashing import hashing,checkHash
+from fastapi import HTTPException, Response, Cookie
+from services.jwt import jwt_verify,jwt_sign
+
 
 def UserSignup(user:UserSignUpModel):
     password = user.password
     hash_pwd = hashing(password)
     user.password = hash_pwd
-    with db_engine.begin() as con:
-        con.execute(text("INSERT INTO users(name,age,email,gender,hash) VALUES(:name,:age,:email,:gender,:password)"),user.model_dump())
-        
-    return {"message" : "Signup successfully"}
+    try :
+        with db_engine.begin() as con:
+            con.execute(text("INSERT INTO users(name,age,email,gender,hash) VALUES(:name,:age,:email,:gender,:password)"),user.model_dump())
+        return {"message" : "Signup successfully"}
+    except:
+         raise HTTPException(status_code=500,detail="Something went wrong")
 
 
-def UserLogin(user:UserLoginModel):
+
+def UserLogin(user:UserLoginModel,response:Response):
     password = user.password
     with db_engine.connect() as con:
-        user = con.execute(text('SELECT * FROM users WHERE email = :email'),user.model_dump()).mappings().all()
+        user_data = con.execute(text('SELECT * FROM users WHERE email = :email'),user.model_dump()).mappings().first()
 
-    if not user: return {"message":"Please Signup first"}
+    if not user_data: return {"message":"Please Signup first"}
     
     #print(users)
-    hash = user[0]["hash"]
+    hash = user_data["hash"]
     isMatch = checkHash(password,hash)
     if not isMatch: return{"message":"Invailid Password"}
+    token = jwt_sign(user_data)
+    response.set_cookie(key='jwttoken',value=token)
     return {"message":"Login successfully"}
-
-
+    
+    
 
