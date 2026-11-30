@@ -39,3 +39,12 @@ def shortUrlRedirect(url:str):
         result = con.execute(text('SELECT ogurl FROM urlshortner WHERE shorturl = :url'),{"url":url}).mappings().first()
     if not result: raise HTTPException(status_code=400,detail="Please Genrate shorturl")
     return RedirectResponse( url=result["ogurl"],status_code=302)
+
+
+def dashboard(user = Depends(userAuth)):
+    userid = user["id"]
+
+    with db_engine.connect() as con:
+        data = con.execute(text('SELECT ogurl,shorturl FROM urlshortner WHERE user_id = :userid'),{"userid":userid}).mappings().all()
+    if not data: raise HTTPException(status_code=400,detail="User dont have any shorturl")
+    return {"Dashboard":data}
