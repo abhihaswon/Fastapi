@@ -6,5 +6,5 @@ def userAuth(jwttoken:str = Cookie(None)):
     print("auth")
     user = jwt_verify(jwttoken)
     return user
-    print(user)
+
     

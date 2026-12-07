@@ -1,9 +1,9 @@
-from pydantic import BaseModel,HttpUrl
+from pydantic import BaseModel,HttpUrl,EmailStr
 
 class UserSignUpModel(BaseModel):
     name:str
     age:int
-    email:str
+    email:EmailStr
     gender:str
     password:str
 
